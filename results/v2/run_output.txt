@@ -1,0 +1,92 @@
+6M market, 27 Nov 2026 (Bloomberg OVML / OVDV, mid)
+
+pair                         EURUSD           USDCAD
+spot                         1.0936           1.4251
+forward                     1.10261          1.41356
+ATM %                         6.447            4.835
+25D RR %                     -0.635            0.045
+25D BF %                       0.25            0.178
+25D put vol %                7.0145           4.9905
+25D call vol %               6.3795           5.0355
+10D put: market %             7.977            5.407
+10D put: VV %              7.979658         5.502198
+10D call: market %            6.777            5.497
+10D call: VV %             6.762986         5.592163
+barriers            1.0389 / 1.1483  1.3538 / 1.4964
+
+Check 1: Black-Scholes barrier formulas vs OVML (price in % of notional, Greeks for 1M)
+                          mine %  OVML %  gap bp   gamma mine  gamma OVML  vega mine  vega OVML
+pair   option                                                                                  
+EURUSD call down-and-out  1.7792  1.7788  0.0422   80548.2228    80517.16  2616.5493    2615.74
+       call up-and-out    0.2627  0.2627 -0.0049  -22615.2196   -22622.59  -812.4512    -812.42
+       call DKO           0.2545  0.2545 -0.0026  -25686.9636   -25701.61  -895.7268    -895.95
+       call DKI           1.5373  1.5369  0.0364  112109.7980   112109.69  3673.9356    3673.90
+       call vanilla       1.8162  1.8186 -0.2413   85258.4627    86271.84  2778.1890    2777.95
+       put down-and-out   0.6199  0.6187  0.1174  -47077.4960   -47032.16 -1366.7385   -1366.09
+       put up-and-out     1.7533  1.7536 -0.0275   77101.2497    77071.15  2413.2440    2412.66
+       put DKO            0.5871  0.5859  0.1173  -53924.8941   -53882.92 -1639.0468   -1638.33
+       put DKI            1.2040  1.2055 -0.1470  140347.7291   140291.00  4417.2555    4416.27
+USDCAD call down-and-out  1.3320  1.3269  0.5121  112794.9682   112816.05  2695.4982    2695.76
+       call up-and-out    0.7735  0.7732  0.0267  -56438.9107   -55923.88 -1193.8411   -1179.23
+       call DKO           0.7666  0.7673 -0.0700  -58134.2078   -58009.02 -1243.0112   -1237.19
+       call DKI           0.5719  0.5671  0.4803  173558.4958   173099.60  4008.2116    3995.18
+       call vanilla       1.3544  1.3528  0.1618  112661.3879   114658.71  2748.6928    2749.25
+       put down-and-out   0.4898  0.4892  0.0616  -48289.1010   -48449.34 -1285.4289   -1291.97
+       put up-and-out     1.3226  1.3284 -0.5759  113397.4996   113430.56  2723.2698    2724.11
+       put DKO            0.4929  0.4918  0.1054  -49667.4082   -49644.89 -1314.7689   -1316.37
+       put DKI            0.8261  0.8323 -0.6220  164267.7312   164455.09  4061.6101    4068.70
+Largest price gap: 0.62 bp
+
+Check 2: closed forms vs Monte Carlo (EUR/USD, 100,000 paths, 250 steps + Brownian bridge)
+                   closed form %  Monte Carlo %  MC std error %  gap in std errors
+option                                                                            
+call down-and-out         1.7792         1.7845          0.0085             0.6191
+call up-and-out           0.2627         0.2624          0.0022            -0.1160
+call DKO                  0.2545         0.2543          0.0021            -0.0984
+put down-and-out          0.6199         0.6167          0.0037            -0.8411
+put up-and-out            1.7533         1.7504          0.0081            -0.3673
+put DKO                   0.5871         0.5852          0.0037            -0.5152
+
+Vanna-Volga vs OVML, 6M, 27 Nov 2026 (bp of notional)
+                           BS %  VV mine %  VV OVML %  smile effect mine bp  smile effect OVML bp  survival prob  skew cost bp  convexity cost bp  gap bp
+pair   option                                                                                                                                            
+EURUSD call down-and-out  1.779      1.728      1.753                -5.092                 -2.54          0.784        -2.208             -4.989  -2.552
+       call up-and-out    0.263      0.337      0.384                 7.472                 12.16          0.666         2.446              9.216  -4.688
+       call DKO           0.254      0.296      0.344                 4.127                  8.95          0.452         1.669              7.881  -4.823
+       call DKI           1.537      1.499      1.506                -3.841                 -3.10          0.452        -1.959             -7.888  -0.741
+       put down-and-out   0.620      0.576      0.624                -4.423                  0.54          0.784       -10.142              4.934  -4.963
+       put up-and-out     1.753      1.727      1.753                -2.646                 -0.07          0.666         2.814             -7.519  -2.576
+       put DKO            0.587      0.557      0.594                -3.054                  0.78          0.452        -8.246              1.894  -3.834
+       put DKI            1.204      1.237      1.267                 3.341                  6.18          0.452         7.956             -1.902  -2.839
+USDCAD call down-and-out  1.332      1.319      1.336                -1.268                  0.95          0.810         0.057             -1.578  -2.218
+       call up-and-out    0.773      0.673      0.696               -10.011                 -7.68          0.897        -1.368            -10.454  -2.331
+       call DKO           0.767      0.678      0.696                -8.836                 -7.17          0.708        -1.320            -11.804  -1.666
+       call DKI           0.572      0.657      0.712                 8.546                 14.48          0.709         1.327             11.398  -5.934
+       put down-and-out   0.490      0.506      0.534                 1.639                  4.50          0.810         0.769              1.614  -2.861
+       put up-and-out     1.323      1.314      1.343                -0.863                  1.45          0.897        -0.015             -0.938  -2.313
+       put DKO            0.493      0.501      0.528                 0.854                  3.58          0.708         0.751              0.806  -2.726
+       put DKI            0.826      0.819      0.845                -0.670                  1.27          0.709        -0.749             -0.526  -1.940
+
+What Bloomberg adds on top of my Vanna-Volga (16 barriers)
+                                       value
+Bloomberg - mine, average EURUSD (bp)   3.38
+Bloomberg - mine, average USDCAD (bp)   2.75
+half ATM spread EURUSD (bp)             2.43
+half ATM spread USDCAD (bp)             2.34
+mean abs error, my VV (bp)              3.06
+mean abs error, my VV + constant (bp)   1.01
+
+In-out parity: a DKO plus a DKI is a vanilla, in any model
+(USD/CAD: OVML took the DKO and DKI a few minutes apart, spot moved by 4 pips: about 1 bp of noise)
+                     OVML DKO + DKI %  vanilla at mid %  OVML excess bp
+pair   option model                                                    
+EURUSD call   BS               1.7914            1.7917         -0.0338
+              VV               1.8499            1.7946          5.5296
+       put    BS               1.7914            1.7911          0.0297
+              VV               1.8610            1.7940          6.7032
+USDCAD call   BS               1.3344            1.3311          0.3318
+              VV               1.4075            1.3275          8.0005
+       put    BS               1.3241            1.3272         -0.3077
+              VV               1.3726            1.3305          4.2144
+
+Charts and tables written to results/v2/

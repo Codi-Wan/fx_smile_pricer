@@ -75,3 +75,57 @@ def scenarios(table, path):
     ax.set(title="Long 1M EUR of the 6M KI put: P&L when the smile moves (EUR)", ylabel="P&L (EUR)")
     ax.legend()
     fig.tight_layout(); fig.savefig(path); plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------
+# V2 charts
+# ---------------------------------------------------------------------------------
+def two_smiles(smiles, markets, path):
+    """6M smiles of both pairs, x axis in % of spot so that they can share a chart."""
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    for (pair, sm), color in zip(smiles.items(), [BLUE, ORANGE]):
+        S = markets[pair]["spot"]
+        K = np.linspace(0.93, 1.07, 60) * S
+        ax.plot(K / S * 100, [sm.vol(k) * 100 for k in K], color=color, lw=2, label=f"{pair} 6M")
+        ax.scatter(sm.strikes / S * 100, sm.vols * 100, color=color, s=40, zorder=3)
+    for x in (95, 105):
+        ax.axvline(x, color=RED, lw=1, ls=":")
+    ax.text(95.2, ax.get_ylim()[1] * 0.98, "barriers", color=RED, fontsize=8, va="top")
+    ax.set(title="27 Nov 2026: EUR/USD has a skew, USD/CAD is almost flat",
+           xlabel="Strike (% of spot)", ylabel="Implied vol (%)")
+    ax.legend()
+    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+
+
+def smile_effects(table, path):
+    """Smile effect (VV - BS) in bp: mine vs Bloomberg, one panel per pair."""
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
+    for ax, pair in zip(axes, ["EURUSD", "USDCAD"]):
+        t = table.loc[pair]
+        x = np.arange(len(t))
+        ax.bar(x - 0.2, t["smile effect mine bp"], 0.4, color=BLUE, label="My Vanna-Volga")
+        ax.bar(x + 0.2, t["smile effect OVML bp"], 0.4, color=ORANGE, label="Bloomberg OVML")
+        ax.axhline(0, color="black", lw=0.8)
+        ax.set_xticks(x, [o.replace("down-and-out", "DO").replace("up-and-out", "UO") for o in t.index],
+                      rotation=45, ha="right", fontsize=8)
+        ax.set(title=pair, ylabel="Smile effect, VV - BS (bp of notional)")
+    axes[0].legend(fontsize=8)
+    fig.suptitle("Smile effect on 16 barriers: my Vanna-Volga sits about 3 bp below Bloomberg")
+    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+
+
+def ovml_fit(table, path):
+    fig, ax = plt.subplots(figsize=(6, 5))
+    for pair, color in [("EURUSD", BLUE), ("USDCAD", ORANGE)]:
+        t = table.loc[pair]
+        ax.scatter(t["smile effect mine bp"], t["smile effect OVML bp"], color=color, marker="o",
+                   label=f"{pair}: my VV (survival weight)")
+        ax.scatter(t["fit bp"], t["smile effect OVML bp"], color=color, marker="x",
+                   label=f"{pair}: my VV + a constant")
+    lim = [table[["smile effect mine bp", "smile effect OVML bp", "fit bp"]].min().min() - 1,
+           table[["smile effect mine bp", "smile effect OVML bp", "fit bp"]].max().max() + 1]
+    ax.plot(lim, lim, color=GREY, ls="--", lw=1)
+    ax.set(xlabel="Model smile effect (bp)", ylabel="Bloomberg smile effect (bp)",
+           title="Bloomberg = my Vanna-Volga + about 3 bp")
+    ax.legend(fontsize=7)
+    fig.tight_layout(); fig.savefig(path); plt.close(fig)

@@ -1,0 +1,7 @@
+,value
+"Bloomberg - mine, average EURUSD (bp)",3.38
+"Bloomberg - mine, average USDCAD (bp)",2.75
+half ATM spread EURUSD (bp),2.43
+half ATM spread USDCAD (bp),2.34
+"mean abs error, my VV (bp)",3.06
+"mean abs error, my VV + constant (bp)",1.01
